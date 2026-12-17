@@ -7,6 +7,8 @@ from collections import deque
 
 import pygame
 
+from interpolation import SnapshotInterpolator
+
 from config import *
 from protocol import (
     PacketType,
@@ -23,9 +25,13 @@ from protocol import (
 
 
 class GameClient:
-    def __init__(self, host, port, name):
+    def __init__(self, host, port, name, mode="interpolation"):
         self.address = (socket.gethostbyname(host), port)
         self.name = name
+        self.mode = mode
+        self.interpolator = SnapshotInterpolator()
+        self.render_mode = "buffering"
+        self.rendered_players = {}
 
         self.sock = socket.socket(
             socket.AF_INET,
@@ -119,6 +125,10 @@ class GameClient:
                     self.width = packet["width"]
                     self.height = packet["height"]
                     self.tick_rate = packet["tick_rate"]
+
+                    self.interpolator = SnapshotInterpolator(
+                        tick_rate=self.tick_rate
+                    )
                     self.last_received = time.monotonic()
                     self.status = "Connected"
 
@@ -198,6 +208,11 @@ class GameClient:
                 snapshot_id,
                 self.last_snapshot,
             )
+
+        self.interpolator.add_snapshot(
+            packet,
+            received_at=time.monotonic(),
+        )
 
         self.last_snapshot = snapshot_id
         self.received_snapshots += 1
@@ -352,6 +367,18 @@ class GameClient:
 
                 self.receive_packets()
 
+                if self.mode == "interpolation":
+                    (
+                        self.rendered_players,
+                        self.render_mode,
+                    ) = self.interpolator.render()
+                else:
+                    self.rendered_players = self.players
+                    self.render_mode = "direct"
+
+                if self.phase != 1:
+                    self.rendered_players = self.players
+
                 silence = now - self.last_received
 
                 if silence >= DISCONNECT_TIMEOUT:
@@ -419,7 +446,9 @@ class GameClient:
                         COIN_RADIUS,
                     )
 
-                for player_id, player in self.players.items():
+                for player_id, player in self.rendered_players.items():
+                    if player_id not in self.players:
+                        continue
                     color = PLAYER_COLORS[
                         (player_id - 1) % len(PLAYER_COLORS)
                     ]
@@ -536,7 +565,7 @@ class GameClient:
                 )
 
                 text(
-                    "Mode: Direct rendering",
+                    f"Mode: {self.render_mode.capitalize()}",
                     sx, 635,
                     f=small_font,
                 )
@@ -675,12 +704,20 @@ def main():
         default="Player",
     )
 
+    parser.add_argument(
+        "--mode",
+        choices=["direct", "interpolation"],
+        default="interpolation",
+        help="Select network rendering mode",
+    )
+
     args = parser.parse_args()
 
     client = GameClient(
         args.host,
         args.port,
         args.name,
+        mode=args.mode,
     )
 
     if not client.connect():
