@@ -1,0 +1,61 @@
+"""Shared configuration for the multiplayer LAN game."""
+
+# Network configuration
+SERVER_HOST = "0.0.0.0"
+DEFAULT_SERVER_IP = "127.0.0.1"
+SERVER_PORT = 5000
+MAX_PLAYERS = 8
+BUFFER_SIZE = 4096
+
+# Timing configuration
+TICK_RATE = 30
+SNAPSHOT_RATE = 20
+INPUT_RATE = 30
+FPS = 60
+
+# Network synchronization
+INTERPOLATION_DELAY = 0.100
+MAX_EXTRAPOLATION = 0.250
+RECOVERY_BLEND_TIME = 0.100
+DISCONNECT_TIMEOUT = 3.0
+JOIN_RETRY_INTERVAL = 0.5
+JOIN_MAX_ATTEMPTS = 5
+INPUT_HISTORY_SIZE = 4
+
+# Game configuration
+ARENA_WIDTH = 800
+ARENA_HEIGHT = 600
+PLAYER_RADIUS = 15
+COIN_RADIUS = 8
+PLAYER_SPEED = 180.0
+MATCH_DURATION = 120
+
+# Protocol configuration
+PROTOCOL_MAGIC = b"LG"
+SEQUENCE_MODULO = 65536
+SEQUENCE_HALF_RANGE = 32768
+MAX_NAME_BYTES = 16
+
+# Movement direction bit flags
+MOVE_UP = 1
+MOVE_DOWN = 2
+MOVE_LEFT = 4
+MOVE_RIGHT = 8
+
+# Interface colors
+BACKGROUND_COLOR = (15, 23, 42)
+ARENA_COLOR = (30, 41, 59)
+GRID_COLOR = (51, 65, 85)
+TEXT_COLOR = (241, 245, 249)
+COIN_COLOR = (250, 204, 21)
+
+PLAYER_COLORS = (
+    (59, 130, 246),
+    (239, 68, 68),
+    (34, 197, 94),
+    (168, 85, 247),
+    (249, 115, 22),
+    (6, 182, 212),
+    (236, 72, 153),
+    (132, 204, 22),
+)
