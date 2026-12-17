@@ -249,6 +249,16 @@ class GameServer:
         elif packet_type == PacketType.INPUT:
             self.handle_input(packet, address, now)
 
+        elif packet_type == PacketType.READY:
+            session = self.sessions.get(address)
+
+            if (
+                session is not None
+                and session.player_id == packet["player_id"]
+            ):
+                session.last_seen = now
+                self.game.mark_ready(session.player_id)
+
         elif packet_type == PacketType.LEAVE:
             self.handle_leave(packet, address)
 
@@ -292,6 +302,7 @@ class GameServer:
                 session.client_time,
                 players,
                 self.game.coin,
+                match_state=self.game.match_state(),
             )
 
             if self.send(data, address):
@@ -354,7 +365,7 @@ class GameServer:
                 now = time.monotonic()
 
                 if now >= next_tick:
-                    started_before = self.game.started
+                    round_before = self.game.round_id
                     finished_before = self.game.finished
 
                     start = time.perf_counter()
@@ -368,7 +379,7 @@ class GameServer:
 
                     self.log_tick(duration_ms)
 
-                    if self.game.started and not started_before:
+                    if self.game.round_id != round_before:
                         print(
                             "[MATCH] Match started",
                             flush=True,

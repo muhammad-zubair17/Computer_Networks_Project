@@ -37,6 +37,8 @@ class Game:
         self.match_tick = 0
         self.started = False
         self.finished = False
+        self.round_id = 0
+        self.ready_players = set()
 
     def spawn_coin(self):
         return (
@@ -64,6 +66,43 @@ class Game:
 
     def remove_player(self, player_id):
         self.players.pop(player_id, None)
+        self.ready_players.discard(player_id)
+
+        if not self.players:
+            self.reset_match()
+
+    def reset_match(self):
+        self.match_tick = 0
+        self.started = False
+        self.finished = False
+        self.ready_players.clear()
+        self.coin = self.spawn_coin()
+
+        for player in self.players.values():
+            player.score = 0
+            player.direction = 0
+
+            player.x = random.randint(
+                PLAYER_RADIUS, ARENA_WIDTH - PLAYER_RADIUS
+            )
+
+            player.y = random.randint(
+                PLAYER_RADIUS, ARENA_HEIGHT - PLAYER_RADIUS
+            )
+
+    def mark_ready(self, player_id):
+        if self.finished and player_id in self.players:
+            self.ready_players.add(player_id)
+
+    def match_state(self):
+        phase = 2 if self.finished else int(self.started)
+
+        return (
+            phase,
+            self.round_id,
+            max(0, MATCH_DURATION * TICK_RATE - self.match_tick),
+            len(self.ready_players),
+        )
 
     def set_direction(self, player_id, direction):
         if player_id not in self.players:
@@ -120,13 +159,20 @@ class Game:
         self.tick += 1
 
         if self.finished:
-            return
+            if (
+                len(self.players) >= 4
+                and self.ready_players == set(self.players)
+            ):
+                self.reset_match()
+            else:
+                return
 
         if not self.started:
             if len(self.players) < 4:
                 return
 
             self.started = True
+            self.round_id = (self.round_id + 1) % 65536
 
         for player in self.players.values():
             self.move_player(player)

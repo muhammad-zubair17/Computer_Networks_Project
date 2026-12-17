@@ -23,6 +23,7 @@ class PacketType(IntEnum):
     SNAPSHOT = 4
     LEAVE = 5
     FULL = 6
+    READY = 7
 
 
 HEADER = struct.Struct("!2sBH")
@@ -33,6 +34,7 @@ SNAPSHOT_PREFIX = struct.Struct("!HIHIB")
 PLAYER_RECORD = struct.Struct("!BHHB")
 COIN_RECORD = struct.Struct("!HH")
 LEAVE_BODY = struct.Struct("!B")
+MATCH_BODY = struct.Struct("!BHHH")
 
 
 def next_sequence(sequence):
@@ -124,6 +126,7 @@ def encode_snapshot(
     echoed_client_time,
     players,
     coin,
+    match_state=None,
 ):
     players = list(players)
 
@@ -148,12 +151,22 @@ def encode_snapshot(
         round(coin[1]),
     )
 
+    if match_state is not None:
+        body += MATCH_BODY.pack(*match_state)
+
     return encode_header(PacketType.SNAPSHOT, sequence) + body
 
 
 def encode_leave(sequence, player_id):
     return (
         encode_header(PacketType.LEAVE, sequence)
+        + LEAVE_BODY.pack(player_id)
+    )
+
+
+def encode_ready(sequence, player_id):
+    return (
+        encode_header(PacketType.READY, sequence)
         + LEAVE_BODY.pack(player_id)
     )
 
@@ -246,7 +259,10 @@ def decode_packet(data):
             + COIN_RECORD.size
         )
 
-        if len(body) != expected_size:
+        if len(body) not in (
+            expected_size,
+            expected_size + MATCH_BODY.size,
+        ):
             raise ProtocolError("Invalid SNAPSHOT packet length")
 
         players = []
@@ -268,6 +284,18 @@ def decode_packet(data):
 
         coin = COIN_RECORD.unpack_from(body, offset)
 
+        if len(body) == expected_size + MATCH_BODY.size:
+            phase, round_id, remaining, ready_count = (
+                MATCH_BODY.unpack_from(body, expected_size)
+            )
+
+            packet.update(
+                phase=phase,
+                round_id=round_id,
+                remaining_ticks=remaining,
+                ready_count=ready_count,
+            )
+
         packet.update(
             snapshot_id=snapshot_id,
             server_tick=server_tick,
@@ -277,7 +305,7 @@ def decode_packet(data):
             coin=coin,
         )
 
-    elif packet_type == PacketType.LEAVE:
+    elif packet_type in (PacketType.LEAVE, PacketType.READY):
         if len(body) != LEAVE_BODY.size:
             raise ProtocolError("Invalid LEAVE packet length")
 
