@@ -24,3 +24,7 @@ Thumbs.db
 /results/server_metrics_positions.csv
 /results/verification_server.csv
 /results/verification_server_positions.csv
+
+# Temporary packet capture artifacts
+/captures/network_failure_raw.pcapng
+/results/failure_capture/

@@ -1,0 +1,34 @@
+File name:           captures/impaired_network.pcapng
+File type:           Wireshark/... - pcapng
+File encapsulation:  NULL/Loopback
+File timestamp precision:  nanoseconds (9)
+Packet size limit:   file hdr: (not set)
+Number of packets:   7922
+File size:           799 kB
+Data size:           530 kB
+Capture duration:    20.955430900 seconds
+Earliest packet time: 2026-12-18 16:40:31.156692000
+Latest packet time:   2026-12-18 16:40:52.112122900
+Data byte rate:      25 kBps
+Data bit rate:       202 kbps
+Average packet size: 67.01 bytes
+Average packet rate: 378 packets/s
+SHA256:              1b0fde1be5b6784ba6dbb83ca3fbeae4a9c1a524ef8bc51270e51e64082660be
+SHA1:                3a38bd23aefdf7bf52ea0fd32233f55d9467c394
+Strict time order:   False
+Capture hardware:    13th Gen Intel(R) Core(TM) i5-13420H (with SSE4.2)
+Capture oper-sys:    64-bit Windows 11 (25H2), build 26200
+Capture application: Dumpcap (Wireshark) 4.6.8 (v4.6.8-0-ge677bf052328)
+Number of interfaces in file: 1
+Interface #0 info:
+                     Name = \Device\NPF_Loopback
+                     Description = Adapter for loopback traffic capture
+                     Encapsulation = NULL/Loopback (15 - null)
+                     Capture length = 262144
+                     Time precision = nanoseconds (9)
+                     Time ticks per second = 1000000000
+                     Time resolution = 0x09
+                     Filter string = udp port 5000 or udp port 5001
+                     Operating system = 64-bit Windows 11 (25H2), build 26200
+                     Number of stat entries = 1
+                     Number of packets = 7922
