@@ -6,6 +6,8 @@ import time
 import threading
 
 from client import GameClient
+from telemetry import ClientTelemetry
+from pathlib import Path
 
 from config import (
     DEFAULT_SERVER_IP,
@@ -121,14 +123,7 @@ class Bot(GameClient):
                         next_input = now + 1 / INPUT_RATE
 
                 if now >= next_frame:
-                    if self.mode == "interpolation":
-                        (
-                            self.rendered_players,
-                            self.render_mode,
-                        ) = self.interpolator.render(now)
-                    else:
-                        self.rendered_players = self.players
-                        self.render_mode = "direct"
+                    self.render_state()
 
                     next_frame += 1 / FPS
 
@@ -181,6 +176,12 @@ def main():
         default="random",
     )
 
+    parser.add_argument(
+        "--log-dir",
+        default=None,
+        help="Directory for individual bot telemetry",
+    )
+
     args = parser.parse_args()
 
     if not 1 <= args.count <= 255:
@@ -202,6 +203,12 @@ def main():
             seed=args.seed + index,
             strategy=args.strategy,
         )
+
+        if args.log_dir:
+            bot.telemetry = ClientTelemetry(
+                Path(args.log_dir)
+                / f"bot_{index + 1:02d}.csv"
+            )
 
         outcomes[index] = bot.run_bot(
             args.duration,

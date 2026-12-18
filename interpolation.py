@@ -158,6 +158,42 @@ class SnapshotInterpolator:
 
         return result
 
+    def target_tick(self, now=None):
+        if now is None:
+            now = time.monotonic()
+
+        if not self.snapshots:
+            return 0.0
+
+        latest = self.snapshots[-1]
+        oldest = self.snapshots[0]
+
+        elapsed = max(
+            0, now - latest["received_at"]
+        )
+
+        target = latest["tick"] + (
+            elapsed - INTERPOLATION_DELAY
+        ) * self.tick_rate
+
+        return max(
+            oldest["tick"],
+            min(
+                target,
+                latest["tick"]
+                + MAX_EXTRAPOLATION * self.tick_rate,
+            ),
+        )
+
+    def preview(self, now=None):
+        from copy import copy
+
+        clone = copy(self)
+        clone.recovery_origin = dict(self.recovery_origin)
+        clone.correction_samples = []
+
+        return clone.render(now)
+
     def render(self, now=None):
         if now is None:
             now = time.monotonic()

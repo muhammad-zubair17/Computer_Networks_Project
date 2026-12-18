@@ -1,0 +1,6 @@
+test,seed,measured,expected,passed
+invalid_direction,45,1,1,True
+spoofed_player_id,45,1,1,True
+duplicate_and_stale,45,2,2,True
+movement_without_tick,45,0.0,0,True
+1000_inputs_single_tick,45,6.0,6.0,True

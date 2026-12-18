@@ -8,6 +8,7 @@ from collections import deque
 import pygame
 
 from interpolation import SnapshotInterpolator
+from telemetry import ClientTelemetry
 
 from config import *
 from protocol import (
@@ -32,6 +33,7 @@ class GameClient:
         self.interpolator = SnapshotInterpolator()
         self.render_mode = "buffering"
         self.rendered_players = {}
+        self.telemetry = None
 
         self.sock = socket.socket(
             socket.AF_INET,
@@ -193,6 +195,52 @@ class GameClient:
 
             self.handle_snapshot(packet)
 
+    def measurement_state(self, now):
+        if self.mode == "interpolation" and self.phase == 1:
+            players, mode = self.interpolator.preview(now)
+            target = self.interpolator.target_tick(now)
+        else:
+            players = self.players
+            mode = "direct"
+            target = self.server_tick
+
+        players = {
+            pid: dict(player)
+            for pid, player in players.items()
+            if pid in self.players
+        }
+
+        return players, target, mode
+
+    def render_state(self, now=None):
+        if now is None:
+            now = time.monotonic()
+
+        if self.mode == "interpolation" and self.phase == 1:
+            players, mode = self.interpolator.render(now)
+            target = self.interpolator.target_tick(now)
+        else:
+            players = self.players
+            mode = "direct"
+            target = self.server_tick
+
+        self.rendered_players = {
+            pid: player
+            for pid, player in players.items()
+            if pid in self.players
+        }
+
+        self.render_mode = mode
+
+        if self.telemetry is not None:
+            self.telemetry.frame(
+                self,
+                now,
+                self.rendered_players,
+                target,
+                mode,
+            )
+
     def handle_snapshot(self, packet):
         snapshot_id = packet["snapshot_id"]
 
@@ -209,9 +257,20 @@ class GameClient:
                 self.last_snapshot,
             )
 
+        received_at = time.monotonic()
+
+        before = {}
+        previous_round = self.round_id
+        previous_phase = self.phase
+
+        if self.telemetry is not None:
+            before, _, _ = self.measurement_state(
+                received_at
+            )
+
         self.interpolator.add_snapshot(
             packet,
-            received_at=time.monotonic(),
+            received_at=received_at,
         )
 
         self.last_snapshot = snapshot_id
@@ -271,6 +330,27 @@ class GameClient:
                     sum(self.rtt_samples) / len(self.rtt_samples)
                 )
                 self.last_rtt_refresh = now
+
+        if self.telemetry is not None:
+            after, target, mode = self.measurement_state(
+                received_at
+            )
+
+            if (
+                previous_round != self.round_id
+                or previous_phase != 1
+                or self.phase != 1
+            ):
+                before = {}
+
+            self.telemetry.snapshot(
+                self,
+                received_at,
+                before,
+                after,
+                target,
+                mode,
+            )
 
     def packet_loss(self):
         total = (
@@ -363,21 +443,14 @@ class GameClient:
                             )
                         )
 
-                    next_input = now + 1 / INPUT_RATE
+                    next_input += 1 / INPUT_RATE
+
+                    if next_input <= now:
+                        next_input = now + 1 / INPUT_RATE
 
                 self.receive_packets()
 
-                if self.mode == "interpolation":
-                    (
-                        self.rendered_players,
-                        self.render_mode,
-                    ) = self.interpolator.render()
-                else:
-                    self.rendered_players = self.players
-                    self.render_mode = "direct"
-
-                if self.phase != 1:
-                    self.rendered_players = self.players
+                self.render_state()
 
                 silence = now - self.last_received
 
@@ -682,6 +755,9 @@ class GameClient:
 
         self.sock.close()
 
+        if self.telemetry is not None:
+            self.telemetry.close()
+
 
 def main():
     parser = argparse.ArgumentParser(
@@ -711,6 +787,12 @@ def main():
         help="Select network rendering mode",
     )
 
+    parser.add_argument(
+        "--log",
+        default=None,
+        help="Optional client telemetry CSV",
+    )
+
     args = parser.parse_args()
 
     client = GameClient(
@@ -719,6 +801,9 @@ def main():
         args.name,
         mode=args.mode,
     )
+
+    if args.log:
+        client.telemetry = ClientTelemetry(args.log)
 
     if not client.connect():
         print(f"[CLIENT] {client.status}")

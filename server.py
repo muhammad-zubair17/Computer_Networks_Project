@@ -92,6 +92,29 @@ class GameServer:
 
         self.logger = csv.writer(self.log_file)
 
+        trace_path = path.with_name(
+            path.stem + "_positions.csv"
+        )
+
+        self.trace_file = trace_path.open(
+            "w",
+            newline="",
+            encoding="utf-8",
+        )
+
+        self.trace_logger = csv.writer(self.trace_file)
+
+        self.trace_logger.writerow([
+            "timestamp",
+            "server_tick",
+            "round_id",
+            "phase",
+            "player_id",
+            "x",
+            "y",
+            "score",
+        ])
+
         self.logger.writerow([
             "timestamp",
             "tick",
@@ -309,6 +332,25 @@ class GameServer:
                 self.snapshot_packets += 1
                 self.snapshot_bytes += len(data)
 
+    def log_positions(self):
+        timestamp = time.time()
+        phase = self.game.match_state()[0]
+
+        for player in self.game.players.values():
+            self.trace_logger.writerow([
+                timestamp,
+                self.game.tick,
+                self.game.round_id,
+                phase,
+                player.id,
+                round(player.x, 6),
+                round(player.y, 6),
+                player.score,
+            ])
+
+        if self.game.tick % TICK_RATE == 0:
+            self.trace_file.flush()
+
     def log_tick(self, duration_ms):
         self.logger.writerow([
             time.time(),
@@ -378,6 +420,7 @@ class GameServer:
                     ) * 1000
 
                     self.log_tick(duration_ms)
+                    self.log_positions()
 
                     if self.game.round_id != round_before:
                         print(
@@ -428,6 +471,8 @@ class GameServer:
 
         self.log_file.flush()
         self.log_file.close()
+        self.trace_file.flush()
+        self.trace_file.close()
         self.sock.close()
 
 

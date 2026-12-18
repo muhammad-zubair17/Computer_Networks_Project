@@ -1,0 +1,2 @@
+scenario,seed,outage_s,disconnected,disconnect_after_s,recovery_ms,extrapolation_observed,holding_observed,passed
+abrupt,42,5,True,3.000852399971336,,True,True,True

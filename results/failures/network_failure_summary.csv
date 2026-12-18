@@ -1,0 +1,16 @@
+scenario,seed,outage_s,disconnected,disconnect_after_s,recovery_ms,extrapolation_observed,holding_observed,passed
+abrupt,42,5,True,3.000852399971336,,True,True,True
+short_outage,42,1,False,,123.6923000542447,True,True,True
+long_outage,42,5,True,2.996690099942498,,True,True,True
+abrupt,43,5,True,2.999439000035636,,True,True,True
+short_outage,43,1,False,,132.21409998368472,True,True,True
+long_outage,43,5,True,3.001103000016883,,True,True,True
+abrupt,44,5,True,2.99936430004891,,True,True,True
+short_outage,44,1,False,,126.08780001755804,True,True,True
+long_outage,44,5,True,3.0000555999577045,,True,True,True
+abrupt,45,5,True,2.9984020999399945,,True,True,True
+short_outage,45,1,False,,135.47720003407449,True,True,True
+long_outage,45,5,True,2.9988105000229552,,True,True,True
+abrupt,46,5,True,2.999248400097713,,True,True,True
+short_outage,46,1,False,,125.68900000769645,True,True,True
+long_outage,46,5,True,3.0003160999622196,,True,True,True

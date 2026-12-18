@@ -9,3 +9,18 @@ __pycache__/
 *.log
 Thumbs.db
 .DS_Store
+
+# Raw experimental datasets
+/results/experiments/
+/results/raw_experimental_data.zip
+
+# Temporary verification datasets
+/results/failure_smoke/
+/results/smoke_analysis/
+/results/smoke_graphs/
+/results/smoke_test/
+/results/telemetry_verification/
+/results/server_metrics.csv
+/results/server_metrics_positions.csv
+/results/verification_server.csv
+/results/verification_server_positions.csv
