@@ -304,7 +304,7 @@ class GameClient:
 
         if (
             self.match_start_tick is None
-            and len(self.players) >= 4
+            and self.phase == 1
         ):
             self.match_start_tick = self.server_tick
 
@@ -646,7 +646,7 @@ class GameClient:
                 if self.phase == 0:
                     message = (
                         f"Waiting for players "
-                        f"({len(self.players)}/4)"
+                        f"({len(self.players)} connected)"
                     )
                 elif self.phase == 2:
                     if ranked:

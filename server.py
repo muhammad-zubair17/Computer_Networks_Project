@@ -11,6 +11,7 @@ from config import (
     SERVER_HOST,
     SERVER_PORT,
     MAX_PLAYERS,
+    MIN_PLAYERS,
     BUFFER_SIZE,
     TICK_RATE,
     SNAPSHOT_RATE,
@@ -52,11 +53,16 @@ class GameServer:
         port=SERVER_PORT,
         max_players=MAX_PLAYERS,
         log_path="results/server_metrics.csv",
+        min_players=MIN_PLAYERS,
     ):
-        if not 4 <= max_players <= 255:
+        if min_players not in (2, 3, 4):
+            raise ValueError('Minimum players must be 2, 3 or 4')
+
+        if not min_players <= max_players <= 255:
             raise ValueError("Invalid maximum player count")
 
-        self.game = Game()
+        self.game = Game(min_players=min_players)
+        self.min_players = min_players
         self.max_players = max_players
         self.sessions = {}
 
@@ -396,7 +402,7 @@ class GameServer:
         )
 
         print(
-            "[SERVER] Waiting for four players...",
+            f"[SERVER] Waiting for {self.min_players} players...",
             flush=True,
         )
 
@@ -495,12 +501,24 @@ def main():
         default="results/server_metrics.csv",
     )
 
+    parser.add_argument(
+        "--min-players",
+        type=int,
+        choices=(2, 3, 4),
+        default=MIN_PLAYERS,
+        help="Minimum players required to start a match",
+    )
+
     args = parser.parse_args()
+
+    if not args.min_players <= args.max_players <= 255:
+        parser.error("Maximum players must be between the minimum and 255")
 
     server = GameServer(
         host=args.host,
         port=args.port,
         max_players=args.max_players,
+        min_players=args.min_players,
         log_path=args.log,
     )
 

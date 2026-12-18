@@ -5,6 +5,7 @@ import random
 from dataclasses import dataclass
 
 from config import (
+    MIN_PLAYERS,
     ARENA_WIDTH,
     ARENA_HEIGHT,
     PLAYER_RADIUS,
@@ -30,7 +31,10 @@ class Player:
 
 
 class Game:
-    def __init__(self):
+    def __init__(self, min_players=MIN_PLAYERS):
+        if min_players not in (2, 3, 4):
+            raise ValueError('Minimum players must be 2, 3 or 4')
+        self.min_players = min_players
         self.players = {}
         self.coin = self.spawn_coin()
         self.tick = 0
@@ -160,7 +164,7 @@ class Game:
 
         if self.finished:
             if (
-                len(self.players) >= 4
+                len(self.players) >= self.min_players
                 and self.ready_players == set(self.players)
             ):
                 self.reset_match()
@@ -168,7 +172,7 @@ class Game:
                 return
 
         if not self.started:
-            if len(self.players) < 4:
+            if len(self.players) < self.min_players:
                 return
 
             self.started = True
