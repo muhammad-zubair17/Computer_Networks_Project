@@ -32,3 +32,6 @@ Thumbs.db
 # Physical LAN raw telemetry
 /results/lan_client*.csv
 /results/physical_lan_evidence.zip
+
+# Configurable minimum player verification logs
+/results/verification_min*.csv
