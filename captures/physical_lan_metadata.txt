@@ -1,0 +1,34 @@
+﻿File name:           captures/physical_lan.pcapng
+File type:           Wireshark/... - pcapng
+File encapsulation:  Ethernet
+File timestamp precision:  nanoseconds (9)
+Packet size limit:   file hdr: (not set)
+Number of packets:   2981
+File size:           331 kB
+Data size:           229 kB
+Capture duration:    29.777526800 seconds
+Earliest packet time: 2026-12-18 18:01:17.873782700
+Latest packet time:   2026-12-18 18:01:47.651309500
+Data byte rate:      7707 bytes/s
+Data bit rate:       61 kbps
+Average packet size: 77.00 bytes
+Average packet rate: 100 packets/s
+SHA256:              9bf335d79843a733969b682c30d12e975e36578ed7dba086dbefb1ff3f17c63b
+SHA1:                369cffc4ca6ed15f74eea8ec0262bf5f0b4d2132
+Strict time order:   True
+Capture hardware:    13th Gen Intel(R) Core(TM) i5-13420H (with SSE4.2)
+Capture oper-sys:    64-bit Windows 11 (25H2), build 26200
+Capture application: Dumpcap (Wireshark) 4.6.8 (v4.6.8-0-ge677bf052328)
+Number of interfaces in file: 1
+Interface #0 info:
+                     Name = \Device\NPF_{748F2C80-7F60-40C5-B357-D4EF4D4E541E}
+                     Description = Wi-Fi
+                     Encapsulation = Ethernet (1 - ether)
+                     Capture length = 262144
+                     Time precision = nanoseconds (9)
+                     Time ticks per second = 1000000000
+                     Time resolution = 0x09
+                     Filter string = udp port 5000 and host 10.202.38.6
+                     Operating system = 64-bit Windows 11 (25H2), build 26200
+                     Number of stat entries = 1
+                     Number of packets = 2981

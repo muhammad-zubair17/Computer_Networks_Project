@@ -28,3 +28,7 @@ Thumbs.db
 # Temporary packet capture artifacts
 /captures/network_failure_raw.pcapng
 /results/failure_capture/
+
+# Physical LAN raw telemetry
+/results/lan_client*.csv
+/results/physical_lan_evidence.zip
